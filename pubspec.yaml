@@ -1,5 +1,5 @@
 name: vibora
-description: "VIBORA — Station-based cafe discovery platform for Mumbai."
+description: "VIBORA — Mumbai cafe culture, station-based discovery & editorial guide."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -30,6 +30,21 @@ flutter:
     - assets/data/
 
   fonts:
+    - family: DMSerifDisplay
+      fonts:
+        - asset: assets/fonts/DMSerifDisplay-Regular.ttf
+        - asset: assets/fonts/DMSerifDisplay-Italic.ttf
+          style: italic
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Regular.ttf
+        - asset: assets/fonts/CormorantGaramond-Italic.ttf
+          style: italic
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Italic.ttf
+          style: italic
     - family: PlayfairDisplay
       fonts:
         - asset: assets/fonts/PlayfairDisplay-Regular.ttf

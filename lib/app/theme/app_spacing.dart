@@ -8,8 +8,9 @@ abstract final class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
 
+  static const double radiusXs = 4;
   static const double radiusSm = 8;
-  static const double radiusMd = 12;
-  static const double radiusLg = 20;
+  static const double radiusMd = 10;
+  static const double radiusLg = 14;
   static const double radiusPill = 999;
 }

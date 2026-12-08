@@ -47,7 +47,26 @@ config/env.json
 config/*.local.json
 .env
 .env.*
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
 !.env.example
 
-# Supabase local temp state
+# Signing keys, certificates & mobile service configs
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+*.key
+android/key.properties
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# Node / Python tooling caches & Supabase local temp state
+node_modules/
+__pycache__/
+*.pyo
 supabase/.temp/
