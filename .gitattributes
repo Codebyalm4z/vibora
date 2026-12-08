@@ -1,0 +1,15 @@
+# Normalize text line endings across Windows, macOS, and Linux
+* text=auto eol=lf
+
+# Keep Windows batch & PowerShell scripts CRLF-friendly
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Mark binary font, image, and icon assets explicitly
+*.ttf binary
+*.otf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary

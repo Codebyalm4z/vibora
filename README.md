@@ -1,5 +1,10 @@
 # VIBORA
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-702638.svg)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50+-02569B.svg?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-%5E3.14.2-0175C2.svg?logo=dart&logoColor=white)](https://dart.dev)
+[![Supabase](https://img.shields.io/badge/Supabase-PostGIS%20%26%20RLS-3ECF8E.svg?logo=supabase&logoColor=white)](supabase/README.md)
+
 > **Discover Mumbai's hidden cafes, explore neighbourhoods, menus, and cafe experiences.**
 
 **VIBORA** is a Flutter and Supabase cafe discovery platform built for the **Mumbai Metropolitan Region (MMR)** (`Mumbai`, `Thane`, `Navi Mumbai`, `Palghar`, `Raigad`). Instead of generic directory lists, VIBORA connects independent roasteries, neighbourhood cafes, bakeries, and all-day venues to Mumbai's railway stations, curated neighbourhood dossiers, honest venue metadata, and PostGIS nearby discovery.
@@ -123,3 +128,11 @@ dart format .
 flutter build web
 flutter build windows
 ```
+
+---
+
+## Contributing, Security & License
+
+- **Contributing:** Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- **Security:** See [SECURITY.md](SECURITY.md) for responsible disclosure and credential boundaries.
+- **License:** Distributed under the **MIT License** — see [LICENSE](LICENSE) for full text.
