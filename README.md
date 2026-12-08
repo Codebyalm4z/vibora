@@ -1,62 +1,125 @@
 # VIBORA
 
-**VIBORA** is a station-based cafe discovery platform starting in **Mumbai, India**.
+> **Discover Mumbai's hidden cafes, explore neighbourhoods, menus, and cafe experiences.**
 
-## Milestone 0 — Engineering Foundation
+**VIBORA** is a Flutter and Supabase cafe discovery platform built for the **Mumbai Metropolitan Region (MMR)** (`Mumbai`, `Thane`, `Navi Mumbai`, `Palghar`, `Raigad`). Instead of generic directory lists, VIBORA connects independent roasteries, neighbourhood cafes, bakeries, and all-day venues to Mumbai's railway stations, curated neighbourhood dossiers, honest venue metadata, and PostGIS nearby discovery.
 
-This milestone establishes the clean architecture, design tokens, bundled typography, environment configuration, and platform scaffolding before building UI screens or connecting live data.
+---
 
-### Architecture (Feature-First Clean Architecture)
+## Key Capabilities
+
+- **Station-Led Discovery:** Explore **43 MMR railway stations** and **16 curated neighbourhood dossiers** (`public.stations`, `public.neighbourhoods`), with multi-station links per venue (`public.cafe_station_links`).
+- **Editorial Magazine & Collections:** Browse **20 curated discovery collections**, featured spots, natural-language search (`SearchIntentParser`), and station-specific feeds.
+- **PostGIS Nearby Discovery (`find_nearby_cafes`):** Radius-based discovery in `NearbyDiscoveryScreen` powered by PostGIS `geography(Point, 4326)` (`ST_DWithin` / `ST_Distance`), distance/rating sorting, optional station/collection/budget filters, approved cover-photo hydration, and graceful manual station fallback when GPS permission is denied.
+- **Honest Verification & Fallbacks (Zero Fabricated Data):**
+  - Unverified or null `budget_bracket` values render honest `"Pricing pending"` / `"Pricing pending verification"` states and stay excluded from budget filters rather than assuming prices.
+  - Unverified menus stay deactivated (`cafe_menus.is_active = false`) behind honest pending notices rather than showing unconfirmed items under verified highlights.
+  - Only `is_approved = true` photographs on published cafes (`cafe_photos`, sorted by `is_cover` then `display_order`) are surfaced via public `cafe-photos` Storage URLs; missing or pending galleries degrade cleanly to architectural editorial plates (`EditorialPhotoFrame`).
+  - Zero permanent Google Places photo or review warehousing (`public_cafe_attributions` isolates internal provenance metadata).
+- **Accounts & Cloud Bookmarks:** Supabase authentication (email signup, login, password reset, profile updates) with automatic guest-to-user bookmark migration into `public.saved_cafes`.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Mobile / Web / Desktop App** | Flutter, Dart (`^3.14.2`), `flutter_riverpod`, `go_router`, `cached_network_image`, `geolocator` |
+| **Design & Typography** | Bundled fonts (`DMSerifDisplay`, `CormorantGaramond`, `PlusJakartaSans`, `PlayfairDisplay`, `Inter`) |
+| **Backend & Geospatial DB** | Supabase PostgreSQL, PostGIS, `pg_trgm`, `pgcrypto`, Row-Level Security (RLS) across `14` tables |
+| **Media Storage** | Supabase Storage (`cafe-photos` bucket) with trigger- and RLS-enforced photo moderation |
+| **Data & QA Tooling** | SQL/CSV import & parity scripts ([supabase/import/](supabase/import/)), Python static validators, Flutter unit & widget test suite |
+
+---
+
+## Repository Structure
 
 ```text
-lib/
-  app/          # App entry, environment config, GoRouter, VIBORA theme tokens
-  core/         # Constants, typed exceptions, responsive breakpoints, location, Supabase bootstrap
-  features/     # Feature modules (home, explore, cafes, moods, map, saved, auth)
-assets/
-  fonts/        # Bundled Playfair Display & Inter font files
-  images/       # Static visual assets
-  data/         # Static local data assets (if needed)
-config/         # Environment templates (env.example.json)
-supabase/       # Database migrations (with RLS), seeds, edge functions
-test/           # Unit, widget, and integration tests
+.
+├── assets/
+│   └── fonts/                  # Bundled typography assets (offline-ready)
+├── config/
+│   └── env.example.json        # Public client env template (copy locally to config/env.json)
+├── data/
+│   └── import/                 # Bandra portfolio CSVs, verification checklists, & guarded SQL scripts
+├── lib/
+│   ├── app/                    # App bootstrap, AppEnv config, GoRouter routes, theme tokens
+│   ├── core/                   # Reusable cards, editorial frames, error mapping, location, demo mode
+│   └── features/
+│       ├── auth/               # Login, signup, password recovery, profile
+│       ├── cafes/              # Cafe domain entities, Supabase repository, cafe details UI
+│       ├── community/          # Reviews & community contribution models
+│       ├── explore/            # Explore, Search, Collections, Station & Neighbourhood screens
+│       ├── home/               # Magazine home screen
+│       ├── map/                # PostGIS Nearby Discovery provider & UI
+│       ├── moods/              # Mood-led browsing
+│       └── saved/              # Bookmarks & guest-to-cloud sync
+├── supabase/
+│   ├── migrations/             # Ordered schema, RLS, PostGIS RPC, security patch & grant migrations
+│   ├── seed/                   # Stations (43), discovery collections (20), & neighbourhood dossiers (16)
+│   └── import/                 # Idempotent import SQL + CSV integrity validator
+└── test/
+    ├── unit/                   # Repository, mapper, auth/sync, env, error-redaction tests
+    └── widget/                 # App, discovery, filter, details, and error recovery widget tests
 ```
 
-### Product & Data Rules
+---
 
-- **Station-based discovery**: Explore operates on individual Mumbai railway stations (e.g., Bandra, Andheri, Dadar, Churchgate, Khar Road, Lower Parel, Powai, Fort, CSMT).
-- **No railway line grouping**: Stations are never grouped into Western, Central, or Harbour line categories. `Station` is an independent database entity (`public.stations`).
-- **No synthetic data**: Never generate fake distances, GPS coordinates, or cafe listings.
+## Getting Started (Local Development)
 
-### Design Tokens
+### 1. Prerequisites
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) compatible with Dart `^3.14.2`
+- *(Optional for live backend mode)* A [Supabase](https://supabase.com/) project with the migrations in [supabase/migrations/](supabase/migrations/) applied
 
-- **Warm Ivory**: `#FAF8F3`
-- **Soft Cream**: `#F1EDE4`
-- **White**: `#FFFFFF`
-- **Warm Beige**: `#E8E1D6`
-- **Coffee Brown**: `#795548`
-- **Sage Green**: `#A8B5A0`
-- **Deep Charcoal**: `#292824`
-- **Typography**: Bundled `PlayfairDisplay` & `Inter` (no runtime font downloads).
-
-### Environment & Security Setup
-
-1. Copy `config/env.example.json` to `config/env.json` (which is gitignored).
-2. Fill in your `SUPABASE_URL` and public `SUPABASE_ANON_KEY`.
-3. **Never** place a Supabase `service_role` key or private secret in Flutter client files or `config/env.json`.
-4. Run the app with:
+### 2. Clone & Install Dependencies
 
 ```bash
-flutter run --dart-define-from-file=config/env.json
-```
-
-### Verification Commands
-
-```bash
+git clone https://github.com/Codebyalm4z/vibora.git
+cd vibora
 flutter pub get
-dart format .
+```
+
+### 3. Configure Environment Variables (Optional)
+
+VIBORA supports two modes out of the box:
+- **Demo Preview Mode:** Run `flutter run` with placeholder/unset credentials to explore safely with local demo fixtures (`isDemoPreview = true`).
+- **Live Supabase Mode:**
+  1. Copy the template config file:
+     ```bash
+     cp config/env.example.json config/env.json
+     ```
+  2. Add your `SUPABASE_URL` and **public** `SUPABASE_ANON_KEY` inside `config/env.json` *(gitignored)*.
+  3. Launch with compile-time defines:
+     ```bash
+     flutter run --dart-define-from-file=config/env.json
+     ```
+
+> **Security Note:** Never put a Supabase `service_role` key, database password, or private API secret into `config/env.json` or any Flutter source file.
+
+---
+
+## Database Setup & Data Pipeline
+
+All database SQL, RLS policies, PostGIS functions, and seed scripts live under [supabase/](supabase/):
+
+- See [supabase/README.md](supabase/README.md) for full schema relationships, RLS summary, migration order (`20261207000001` through `20261208000008`), seed files (`001`–`003`), and post-apply smoke tests.
+- See [data/import/README.md](data/import/README.md) for guarded data enrichment, location verification, photo storage policy setup, and CSV validation scripts (`python supabase/import/validate_bandra_import.py`).
+
+---
+
+## Verification & Tests
+
+Run static analysis and the full unit + widget test suite (`63` tests):
+
+```bash
 flutter analyze
 flutter test
-flutter build windows
+```
+
+Format and build checks:
+
+```bash
+dart format .
 flutter build web
+flutter build windows
 ```
